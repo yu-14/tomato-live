@@ -17,7 +17,7 @@ export const config = {
   get offerTtlSeconds() { return Number(process.env.OFFER_TTL_SECONDS || 30); },
   riderOfflineMs: 60_000,
   webhookToleranceSeconds: 300,
-  /** After this long without a rider, dispatch stops and ops takes over. */
-  dispatchGiveUpMinutes: 10,
+  /** After this many tries (10 minutes or more) dispatch stops and ops takes over. */
+  dispatchMaxAttempts: 60,
   streamMaxMs: 280_000,
 };

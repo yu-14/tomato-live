@@ -43,10 +43,15 @@ function toPosition(pos: [string, string] | null | undefined, seen: string | nul
   };
 }
 
-export async function positionOf(riderId: string): Promise<RiderPosition | null> {
-  const [pos, seen] = await Promise.all([redis().geopos(GEO, riderId), redis().zscore(SEEN, riderId)]);
-  return toPosition(pos[0] as [string, string] | null, seen);
+export async function positionsOf(riderIds: string[]): Promise<Map<string, RiderPosition>> {
+  if (!riderIds.length) return new Map();
+  const [pos, seen] = await Promise.all([redis().geopos(GEO, ...riderIds), redis().zmscore(SEEN, ...riderIds)]);
+  const found = riderIds.map((id, i) => [id, toPosition(pos[i] as [string, string] | null, seen[i])] as const);
+  return new Map(found.filter((e): e is readonly [string, RiderPosition] => e[1] !== null));
 }
+
+export const onlineRiderIds = (now = Date.now()): Promise<string[]> =>
+  redis().zrange(SEEN, now - config.riderOfflineMs, '+inf', 'BYSCORE');
 
 const WATCH = `
 local pos, seen = false, false

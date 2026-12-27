@@ -30,8 +30,7 @@ export async function dispatchOrder(orderId: string): Promise<DispatchResult> {
 
 async function step(t: Tx, orderId: string, inRange: Nearby[]): Promise<{ result: DispatchResult; again: number | null }> {
   const [o] = await t.query(
-    `SELECT *, extract(epoch FROM next_dispatch_at - clock_timestamp())::float8 AS due_in,
-       extract(epoch FROM clock_timestamp() - ready_at)::float8 / 60 AS waiting_minutes
+    `SELECT *, extract(epoch FROM next_dispatch_at - clock_timestamp())::float8 AS due_in
      FROM orders WHERE id = $1 FOR UPDATE`, [orderId]);
   if (!o || o.status !== 'READY' || o.rider_id || o.next_dispatch_at === null) return { result: { outcome: 'done' }, again: null };
   // A future due time means a live offer or a scheduled retry, which has its own message coming.
@@ -39,7 +38,7 @@ async function step(t: Tx, orderId: string, inRange: Nearby[]): Promise<{ result
   if (o.due_in > 0) return { result: { outcome: 'not_due' }, again: o.due_in <= 1 ? 1 : null };
 
   await closePendingOffer(t, orderId, 'EXPIRED');
-  if (o.waiting_minutes > config.dispatchGiveUpMinutes) {
+  if (o.dispatch_attempts >= config.dispatchMaxAttempts) {
     await t.query('UPDATE orders SET next_dispatch_at = NULL WHERE id = $1', [orderId]);
     return { result: { outcome: 'gave_up' }, again: null };
   }
