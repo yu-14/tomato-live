@@ -2,7 +2,9 @@
 
 Order dispatch and live rider tracking for a city doing 50,000 orders a day. When food is ready, the nearest free rider is offered the order within seconds. No order goes to two riders, no rider carries more than they can, and the customer watches the rider move with an ETA.
 
-**API docs:** `/docs` · **OpenAPI:** `/openapi.json` · **Health:** `/api/health`
+**Live:** https://tomato-live-pink.vercel.app
+
+**API docs:** [`/docs`](https://tomato-live-pink.vercel.app/docs) · **OpenAPI:** `/openapi.json` · **Health:** `/api/health`
 
 ## How it fits together
 
@@ -113,7 +115,7 @@ npm run simulate    # 200 orders, 100 moving riders, against localhost:3000
 Against a deployment, at the evaluation load:
 
 ```bash
-BASE_URL=https://your-app.vercel.app ORDERS=300 RIDERS=100 DURATION=120 npm run simulate
+BASE_URL=https://tomato-live-pink.vercel.app ORDERS=300 RIDERS=100 DURATION=120 npm run simulate
 ```
 
 The simulator double-clicks every order, sends repeated and forged accepts, ignores some offers, and exits 1 on any double assignment, capacity breach or undelivered order.
@@ -121,6 +123,7 @@ The simulator double-clicks every order, sends repeated and forged accepts, igno
 | Run | Orders | Riders | Delivered | Violations | Requests p95 |
 |---|---|---|---|---|---|
 | Local, 40 s of arrivals | 300 | 100 | 300 | 0 | 16 ms |
+| **Live on Vercel, 45 s of arrivals** | 300 | 100 | 300 | 0 | 297 ms |
 
 ## Deploy to Vercel
 
