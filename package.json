@@ -16,20 +16,20 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.2.0",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@vercel/functions": "^4.0.8",
     "@vercel/queue": "^0.12.1",
     "hono": "^5.0.6",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/pg": "^8.23.1",
     "embedded-postgres": "^19.0.0-beta.20",
     "redis-memory-server": "^0.18.2",
-    "tsx": "^4.23.16",
-    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
