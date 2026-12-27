@@ -13,7 +13,8 @@ export const config = {
   get webhookSecret() { return required('PAYMENT_WEBHOOK_SECRET'); },
   get evalEnabled() { return process.env.EVAL_ENABLED === 'true'; },
   get geminiKey() { return process.env.GEMINI_API_KEY || ''; },
-  get geminiModel() { return process.env.GEMINI_MODEL || 'gemini-flash-latest'; },
+  /** Tried in order: the light model is quicker and less often overloaded on the free tier. */
+  get geminiModels() { return (process.env.GEMINI_MODEL || 'gemini-flash-lite-latest,gemini-flash-latest').split(',').map((m) => m.trim()); },
   get offerTtlSeconds() { return Number(process.env.OFFER_TTL_SECONDS || 30); },
   riderOfflineMs: 60_000,
   webhookToleranceSeconds: 300,

@@ -82,6 +82,27 @@ describe('support', () => {
     expect(res.body.answer).not.toBe(lie);
   });
 
+  it('uses the current order when the model makes up an id', async () => {
+    const { customer, order: o } = await setup();
+    const requests = stubGemini('The restaurant is preparing your food.', { order_id: '12345' });
+    expect((await askAs(customer, { question: 'Where is my order?' })).body.source).toBe('gemini');
+    expect(requests[1].contents[2].parts[0].functionResponse.response.result.order_id).toBe(o.id);
+  });
+
+  it('tries the second model when the first is overloaded', async () => {
+    const { customer } = await setup();
+    stubGemini('The restaurant is preparing your food.');
+    const working = globalThis.fetch;
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      urls.push(url);
+      return urls.length === 1 ? new Response('high demand', { status: 503 }) : working(url, init);
+    });
+    expect((await askAs(customer, { question: 'Where is my order?' })).body).toMatchObject({ source: 'gemini', tools_called: ['get_order_status'] });
+    expect(urls[0]).toContain('gemini-flash-lite-latest');
+    expect(urls[1]).toContain('gemini-flash-latest');
+  });
+
   it('falls back when Gemini is rate limited', async () => {
     const { customer } = await setup();
     process.env.GEMINI_API_KEY = 'test-key';

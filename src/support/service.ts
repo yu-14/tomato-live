@@ -61,16 +61,16 @@ export async function ask(actor: Actor, question: string, orderId?: string) {
 
   let answer = templateAnswer(facts, question);
   let source: 'gemini' | 'template' = 'template';
-  const toolsCalled: string[] = [];
+  let toolsCalled: string[] = [];
   if (config.geminiKey) {
     const seen: Facts[] = [];
     const outputs: unknown[] = [];
     try {
-      const text = await askGemini(question, async (name, args) => {
-        toolsCalled.push(name);
+      const { text, tools } = await askGemini(question, async (name, args) => {
         const run = async () => {
           if (name === 'list_recent_orders') return recentOrders(actor);
-          const target = typeof args.order_id === 'string' && args.order_id ? args.order_id : id;
+          // Models sometimes make up an id like "12345" when the user gave none; only a real-looking id counts.
+          const target = typeof args.order_id === 'string' ? UUID.exec(args.order_id)?.[0].toLowerCase() ?? id : id;
           const f = target === id ? facts : await orderFacts(actor, target);
           seen.push(f);
           return name === 'get_delay_reason' ? { order_id: f.order_id, status: f.status, eta_minutes: f.eta_minutes, delay: f.delay } : f;
@@ -79,6 +79,7 @@ export async function ask(actor: Actor, question: string, orderId?: string) {
         outputs.push(output);
         return output;
       });
+      toolsCalled = tools;
       if (isGrounded(text, seen, JSON.stringify(outputs))) [answer, source] = [text, 'gemini'];
       else console.warn('ungrounded support answer replaced', { order: id });
     } catch (err) {
