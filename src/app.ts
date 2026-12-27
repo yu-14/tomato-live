@@ -4,6 +4,7 @@ import { ApiError, notFound } from './errors.js';
 import { evalRoutes } from './eval/routes.js';
 import { query } from './db.js';
 import { orderRoutes } from './orders/routes.js';
+import { paymentRoutes } from './payments/routes.js';
 import { redis } from './redis.js';
 
 export function createApp() {
@@ -25,5 +26,6 @@ export function createApp() {
   app.route('/api/auth', authRoutes);
   app.route('/api/eval', evalRoutes);
   app.route('/api/orders', orderRoutes);
+  app.route('/api/payments', paymentRoutes);
   return app;
 }
