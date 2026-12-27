@@ -6,6 +6,7 @@ import { evalRoutes } from './eval/routes.js';
 import { query } from './db.js';
 import { orderRoutes } from './orders/routes.js';
 import { paymentRoutes } from './payments/routes.js';
+import { opsRoutes, supportRoutes } from './support/routes.js';
 import { trackingRoutes } from './tracking/routes.js';
 import { redis } from './redis.js';
 
@@ -31,5 +32,7 @@ export function createApp() {
   app.route('/api/payments', paymentRoutes);
   app.route('/api/riders', riderRoutes);
   app.route('/api/orders', trackingRoutes);
+  app.route('/api/support', supportRoutes);
+  app.route('/api/ops', opsRoutes);
   return app;
 }
