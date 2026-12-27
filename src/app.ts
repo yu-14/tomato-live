@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { authRoutes } from './auth/routes.js';
+import { riderRoutes } from './dispatch/routes.js';
 import { ApiError, notFound } from './errors.js';
 import { evalRoutes } from './eval/routes.js';
 import { query } from './db.js';
@@ -27,5 +28,6 @@ export function createApp() {
   app.route('/api/eval', evalRoutes);
   app.route('/api/orders', orderRoutes);
   app.route('/api/payments', paymentRoutes);
+  app.route('/api/riders', riderRoutes);
   return app;
 }
